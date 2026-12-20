@@ -301,8 +301,8 @@
         ? '<div class="pausedNote">暫停中，老師按「繼續」再開始</div>'
         : '<div class="callout"><div class="who">請 ' + c + ' 號 ' + esc(si ? si.name : '') + ' 投票</div>' +
           '<div class="hint">按鍵盤數字 1 到 5 選你支持的候選人</div></div>') +
-      '<div class="stateMsg' + (S.msgBad ? ' bad' : '') + '" id="stateMsg">' + esc(S.msg) + '</div>' +
-      '<div class="mini">' + mini + '</div></div>';
+      '<div class="mini">' + mini + '</div>' +
+      '<div class="stateMsg' + (S.msgBad ? ' bad' : '') + '" id="stateMsg">' + esc(S.msg) + '</div></div>';
     document.getElementById('tSkip').onclick = function (e) { e.currentTarget.blur(); skipCurrent(); };
     document.getElementById('tAbsent').onclick = function (e) { e.currentTarget.blur(); absentCurrent(); };
     document.getElementById('tPause').onclick = function (e) { e.currentTarget.blur(); S.paused = !S.paused; S.msg = ''; renderVote(); };
@@ -500,11 +500,12 @@
     if (!r.open) { S.view = 'status'; return renderStatus(); }
     var prev = r.tally || { counts: ['', '', '', '', ''], absent: '' };
     var cells = S.boot.candidates.map(function (c, i) {
-      return '<div class="tallyCell"><img src="' + esc(c.photo) + '" alt=""><div class="nm" style="color:' + esc(c.color) + '">' + c.no + ' 號 ' + esc(c.name) + '</div>' +
-        '<input type="number" min="0" step="1" class="tIn" data-i="' + i + '" value="' + esc(prev.counts[i]) + '"> 票</div>';
+      return '<div class="miniCard" style="background:' + esc(c.color) + '"><img src="' + esc(c.photo) + '" alt="">' +
+        '<div class="key">' + c.no + '</div><div class="nm">' + esc(c.name) + '</div>' +
+        '<div class="tin"><input type="number" min="0" step="1" class="tIn" data-i="' + i + '" value="' + esc(prev.counts[i]) + '"> 票</div></div>';
     }).join('');
     $view.innerHTML = '<div class="panel" style="max-width:none"><h2>' + esc(classTitle()) + '：輸入總票數</h2>' +
-      '<div>本班名冊 <b>' + r.total + '</b> 人</div><div class="tallyGrid">' + cells + '</div>' +
+      '<div>本班名冊 <b>' + r.total + '</b> 人</div><div class="mini tallyMini">' + cells + '</div>' +
       '<div class="field"><label>缺席人數</label><input type="number" min="0" step="1" id="tAbs" value="' + esc(prev.absent) + '"> 人</div>' +
       '<div id="tSum" class="muted"></div><div class="err" id="tErr"></div>' +
       '<div class="rowBtns"><button class="btn big primary" id="tSend">送出</button>' +

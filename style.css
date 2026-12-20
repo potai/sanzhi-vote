@@ -69,18 +69,22 @@ input[type=number] { width: 5em; text-align: center; }
 .modeCard h3 { margin: 0 0 0.4em; font-size: 1.6em; color: #b5541b; }
 
 /* 投票畫面 */
-.voteWrap { flex: 1; display: flex; flex-direction: column; }
+.voteWrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.2em; }
 .voteTop { display: flex; justify-content: space-between; align-items: center; font-size: 1.3em; }
 .progress { font-weight: 800; }
 .teacherBtns { display: flex; gap: 0.5em; }
-.callout { text-align: center; margin: 1.2em 0 1em; }
+.callout { text-align: center; margin: 0.4em 0 0.2em; }
 .callout .who { font-size: 5.2em; font-weight: 900; color: #b5541b; line-height: 1.15; }
 .callout .hint { font-size: 1.5em; color: #6b5641; }
-.mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1em; margin-top: auto; }
-.miniCard { background: #fff; border-radius: 0.8em; overflow: hidden; text-align: center; box-shadow: 0 3px 10px rgba(120, 70, 20, 0.1); }
-.miniCard img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 15%; display: block; }
+/* 候選人卡片（投票畫面和老師填寫頁共用）：照片 4:5，從頭頂到下巴完整顯示 */
+.mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1em; width: 100%;
+  max-width: calc((100vh - 26em) / 1.25 * 5 + 4em); margin: 0 auto; }
+.miniCard { background: #fff; border-radius: 0.8em; overflow: hidden; text-align: center; box-shadow: 0 3px 10px rgba(120, 70, 20, 0.1); display: flex; flex-direction: column; }
+.miniCard img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; display: block; }
 .miniCard .key { font-size: 3.4em; font-weight: 900; color: #fff; line-height: 1.3; }
 .miniCard .nm { font-size: 1.4em; font-weight: 800; padding: 0.15em 0 0.35em; color: #fff; }
+.miniCard .tin { background: #fff; padding: 0.6em 0.4em; font-size: 1.2em; }
+.miniCard .tin input { font-size: 1.5em; width: 3.6em; }
 .stateMsg { text-align: center; font-size: 1.6em; font-weight: 800; min-height: 1.6em; }
 .stateMsg.bad { color: #c0392b; }
 
@@ -106,11 +110,7 @@ input[type=number] { width: 5em; text-align: center; }
 .rowBtns { display: flex; gap: 0.6em; flex-wrap: wrap; margin-top: 1em; }
 
 /* 統計輸入 */
-.tallyGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1em; margin: 1em 0; }
-.tallyCell { background: #fff7ea; border-radius: 0.8em; padding: 0.6em; text-align: center; }
-.tallyCell img { width: 70%; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 15%; border-radius: 50%; }
-.tallyCell .nm { font-weight: 800; font-size: 1.2em; margin: 0.3em 0; }
-.tallyCell input { font-size: 1.6em; width: 4em; }
+.tallyMini { max-width: calc((100vh - 30em) / 1.25 * 5 + 4em); margin: 1em auto; }
 
 /* 後台 */
 table.adm { border-collapse: collapse; width: 100%; font-size: 0.95em; background: #fff; }
