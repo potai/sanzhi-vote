@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>模範生校代表投票</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand" id="brandHome">模範生校代表選拔</div>
+    <div class="topright" id="topRight"></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<div id="videoLayer" class="layer hidden">
+  <div class="videoBox">
+    <iframe id="videoFrame" allow="autoplay; fullscreen"></iframe>
+  </div>
+  <button class="btn close" id="videoClose">關閉影片（Esc）</button>
+</div>
+
+<div id="modal" class="layer hidden">
+  <div class="modalBox">
+    <div id="modalText"></div>
+    <div class="modalBtns">
+      <button class="btn ghost" id="modalNo">取消</button>
+      <button class="btn primary" id="modalYes">確定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
