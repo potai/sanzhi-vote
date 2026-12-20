@@ -234,7 +234,7 @@
     if (cur === '投票') note = '本班目前用學生按鍵投票（已完成 ' + (S.cs.voted + S.cs.absent) + ' / ' + S.cs.total + '）。點同一個方式就繼續；換另一個方式會清掉已經投的票。';
     else if (cur === '輸入') note = '本班目前用直接輸入總票數' + (S.cs.tally ? '（已送出）' : '') + '。點同一個方式就繼續或修改；換另一個方式會清掉已經填的票數。';
     $view.innerHTML = '<div class="panel"><h2>' + esc(classTitle()) + '：選擇投票方式</h2>' +
-      (note ? '<div class="muted">' + esc(note) + '</div>' : '') +
+      (note ? '<div class="note">' + esc(note) + '</div>' : '') +
       '<div class="modes">' +
       '<button class="modeCard' + (cur === '投票' ? ' current' : '') + '" id="mVote"><h3>學生按鍵投票' + (cur === '投票' ? curTag : '') + '</h3><div>學生依座號輪流到電腦按數字鍵 1–5。畫面只顯示「幾號 投票完成」，不會顯示投給誰。</div></button>' +
       '<button class="modeCard' + (cur === '輸入' ? ' current' : '') + '" id="mTally"><h3>直接輸入總票數' + (cur === '輸入' ? curTag : '') + '</h3><div>班上已經用舉手或紙本投完，老師把各候選人的票數填進來。</div></button>' +
@@ -295,7 +295,7 @@
       '<button class="btn small" id="tSkip" title="這一號暫時不在，排到最後">跳過</button>' +
       '<button class="btn small" id="tAbsent">缺席</button>' +
       '<button class="btn small" id="tPause">' + (S.paused ? '繼續' : '暫停') + '</button>' +
-      '<button class="btn small" id="tStatus">本班狀況</button>' +
+      '<button class="btn small" id="tStatus">管理投票</button>' +
       '</div></div>' +
       (S.paused
         ? '<div class="pausedNote">暫停中，老師按「繼續」再開始</div>'
@@ -418,7 +418,7 @@
     }).catch(function (e) { $view.innerHTML = '<div class="pausedNote">連不上伺服器：' + esc(e.message) + '</div>'; });
   }
 
-  // ---------- 本班狀況 ----------
+  // ---------- 管理投票 ----------
   function loadStatus() {
     refreshState().then(function (r) {
       if (!r.ok) return toast(r.error);
@@ -436,12 +436,12 @@
     var r = S.cs;
     setTop('<span class="muted">' + esc(classTitle()) + '</span><button class="btn ghost" id="leave">離開</button>');
     document.getElementById('leave').onclick = leaveClass;
-    var html = '<div class="panel" style="max-width:none"><h2>' + esc(classTitle()) + ' 投票狀況</h2>';
+    var html = '<div class="panel" style="max-width:none"><h2>' + esc(classTitle()) + ' 管理投票</h2>';
     if (!r.open) html += '<div class="banner">投票已結束</div>';
     if (r.mode === '投票') {
-      html += '<div>名冊 ' + r.total + ' 人：已投 ' + r.voted + '、缺席 ' + r.absent + '、未投 ' + (r.total - r.voted - r.absent) + '</div>';
-      html += r.counts ? countBoxes(r.counts) : '<div class="muted" style="margin:0.6em 0">全班投完才會顯示各候選人票數。</div>';
-      html += '<div class="muted">點座號可以標缺席或清除重投。</div><div class="seatGrid">' + r.seats.map(function (s) {
+      html += '<div class="note big">名冊 ' + r.total + ' 人：已投 ' + r.voted + '、缺席 ' + r.absent + '、未投 ' + (r.total - r.voted - r.absent) + '</div>';
+      html += r.counts ? countBoxes(r.counts) : '<div class="note">全班投完才會顯示各候選人票數。</div>';
+      html += '<div class="note">點座號可以標缺席或清除重投。</div><div class="seatGrid">' + r.seats.map(function (s) {
         var lab = s.st === 'v' ? '已投' : s.st === 'a' ? '缺席' : '未投';
         return '<button class="seat ' + s.st + '" data-seat="' + s.seat + '"><div class="sn">' + s.seat + ' 號</div><div>' + esc(s.name) + '</div><div>' + lab + '</div></button>';
       }).join('') + '</div><div class="rowBtns">' +
@@ -449,7 +449,7 @@
         '<button class="btn" id="refresh">重新整理</button>' +
         (r.open ? '<button class="btn ghost" id="switchMode">改成直接輸入總票數</button>' : '') + '</div>';
     } else if (r.mode === '輸入') {
-      html += r.tally ? '<div>已送出的統計（缺席 ' + r.tally.absent + ' 人）</div>' + countBoxes(r.tally.counts) : '<div class="muted">還沒送出統計。</div>';
+      html += r.tally ? '<div class="note big">已送出的統計（缺席 ' + r.tally.absent + ' 人）</div>' + countBoxes(r.tally.counts) : '<div class="note big">還沒送出統計。</div>';
       html += '<div class="rowBtns">' + (r.open ? '<button class="btn primary big" id="editTally">' + (r.tally ? '修改統計' : '填寫統計') + '</button>' +
         '<button class="btn ghost" id="switchMode">改成學生按鍵投票</button>' : '') + '</div>';
     }
@@ -505,9 +505,9 @@
         '<div class="tin"><input type="number" min="0" step="1" class="tIn" data-i="' + i + '" value="' + esc(prev.counts[i]) + '"> 票</div></div>';
     }).join('');
     $view.innerHTML = '<div class="panel" style="max-width:none"><h2>' + esc(classTitle()) + '：輸入總票數</h2>' +
-      '<div>本班名冊 <b>' + r.total + '</b> 人</div><div class="mini tallyMini">' + cells + '</div>' +
+      '<div class="note big">本班名冊 <b>' + r.total + '</b> 人</div><div class="mini tallyMini">' + cells + '</div>' +
       '<div class="field"><label>缺席人數</label><input type="number" min="0" step="1" id="tAbs" value="' + esc(prev.absent) + '"> 人</div>' +
-      '<div id="tSum" class="muted"></div><div class="err" id="tErr"></div>' +
+      '<div id="tSum" class="note"></div><div class="err" id="tErr"></div>' +
       '<div class="rowBtns"><button class="btn big primary" id="tSend">送出</button>' +
       (r.tally ? '<button class="btn ghost" id="tCancel">取消修改</button>' : '') +
       '<button class="btn ghost" id="tSwitch">改成學生按鍵投票</button></div></div>';

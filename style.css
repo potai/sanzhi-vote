@@ -60,6 +60,8 @@ input[type=number] { width: 5em; text-align: center; }
 .err { color: #c0392b; font-weight: 700; min-height: 1.4em; }
 .warn { color: #a86b00; font-weight: 700; }
 .muted { color: #8a7560; }
+.note { font-size: 1.3em; color: #4a3826; font-weight: 600; margin: 0.5em 0; }
+.note.big { font-size: 1.6em; font-weight: 800; color: #3b2a1a; }
 
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; margin-top: 1em; }
 .modeCard { background: #fff7ea; border: 3px solid #efd5ad; border-radius: 1em; padding: 1.4em; cursor: pointer; text-align: left; font: inherit; }
@@ -73,6 +75,7 @@ input[type=number] { width: 5em; text-align: center; }
 .voteTop { display: flex; justify-content: space-between; align-items: center; font-size: 1.3em; }
 .progress { font-weight: 800; }
 .teacherBtns { display: flex; gap: 0.5em; }
+.teacherBtns .btn.small { font-size: 1em; padding: 0.45em 1em; }
 .callout { text-align: center; margin: 0.4em 0 0.2em; }
 .callout .who { font-size: 5.2em; font-weight: 900; color: #b5541b; line-height: 1.15; }
 .callout .hint { font-size: 1.5em; color: #6b5641; }
@@ -100,6 +103,7 @@ input[type=number] { width: 5em; text-align: center; }
 /* 狀況頁 */
 .seatGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5em, 1fr)); gap: 0.6em; margin: 1em 0; }
 .seat { border-radius: 0.6em; padding: 0.5em; text-align: center; background: #f4ead9; cursor: pointer; border: 2px solid transparent; font: inherit; }
+.seat { font-size: 1.15em; }
 .seat .sn { font-size: 1.4em; font-weight: 800; }
 .seat.v { background: #d8f1df; }
 .seat.a { background: #e6e6e6; color: #777; }
