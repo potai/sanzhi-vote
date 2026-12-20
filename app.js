@@ -138,9 +138,10 @@
       '<button class="btn big primary" id="playAll">▶ 播放全部介紹</button></div><div class="cards">';
     b.candidates.forEach(function (c) {
       html += '<div class="card">' +
-        '<div class="photo"><img src="' + esc(c.photo) + '" alt=""><div class="no" style="background:' + esc(c.color) + '">' + c.no + '</div></div>' +
+        '<div class="photo"><img src="' + esc(c.photo) + '" alt=""></div>' +
         '<div class="info" style="background:' + esc(c.color) + '">' +
-        '<div class="name">' + esc(c.cls) + ' ' + esc(c.name) + '</div>' +
+        '<div class="nameRow"><div class="no" style="color:' + esc(c.color) + '">' + c.no + '</div>' +
+        '<div class="name">' + esc(c.cls) + ' ' + esc(c.name) + '</div></div>' +
         '<div class="slogan">' + esc(c.slogan) + '</div>' +
         '<button class="btn play" data-video="' + esc(c.video) + '">▶ 播放介紹</button></div></div>';
     });
@@ -199,9 +200,7 @@
       }
       saveSession();
       applyState(r);
-      if (!r.mode) go('mode');
-      else if (r.mode === '輸入') go('tally');
-      else go(r.done ? 'status' : 'vote');
+      go('mode');
     }).catch(function (e) {
       if (fromSaved) { go('enter'); }
       var el = document.getElementById('enterErr');
@@ -229,16 +228,26 @@
   function renderMode() {
     setTop('<span class="muted">' + esc(classTitle()) + '</span><button class="btn ghost" id="leave">離開</button>');
     document.getElementById('leave').onclick = leaveClass;
+    var cur = S.cs && S.cs.mode;
+    var curTag = '<span class="cur">目前使用</span>';
+    var note = '';
+    if (cur === '投票') note = '本班目前用學生按鍵投票（已完成 ' + (S.cs.voted + S.cs.absent) + ' / ' + S.cs.total + '）。點同一個方式就繼續；換另一個方式會清掉已經投的票。';
+    else if (cur === '輸入') note = '本班目前用直接輸入總票數' + (S.cs.tally ? '（已送出）' : '') + '。點同一個方式就繼續或修改；換另一個方式會清掉已經填的票數。';
     $view.innerHTML = '<div class="panel"><h2>' + esc(classTitle()) + '：選擇投票方式</h2>' +
+      (note ? '<div class="muted">' + esc(note) + '</div>' : '') +
       '<div class="modes">' +
-      '<button class="modeCard" id="mVote"><h3>學生按鍵投票</h3><div>學生依座號輪流到電腦按數字鍵 1–5。畫面只顯示「幾號 投票完成」，不會顯示投給誰。</div></button>' +
-      '<button class="modeCard" id="mTally"><h3>直接輸入總票數</h3><div>班上已經用舉手或紙本投完，老師把各候選人的票數填進來。</div></button>' +
+      '<button class="modeCard' + (cur === '投票' ? ' current' : '') + '" id="mVote"><h3>學生按鍵投票' + (cur === '投票' ? curTag : '') + '</h3><div>學生依座號輪流到電腦按數字鍵 1–5。畫面只顯示「幾號 投票完成」，不會顯示投給誰。</div></button>' +
+      '<button class="modeCard' + (cur === '輸入' ? ' current' : '') + '" id="mTally"><h3>直接輸入總票數' + (cur === '輸入' ? curTag : '') + '</h3><div>班上已經用舉手或紙本投完，老師把各候選人的票數填進來。</div></button>' +
       '</div><div class="err" id="modeErr"></div></div>';
     document.getElementById('mVote').onclick = function () { chooseMode('投票'); };
     document.getElementById('mTally').onclick = function () { chooseMode('輸入'); };
   }
 
   function chooseMode(mode, confirmed) {
+    if (S.cs && S.cs.mode === mode) {
+      if (mode === '輸入') return go('tally');
+      return go(S.cs.done ? 'status' : 'vote');
+    }
     api('setMode', { cls: S.cls, code: S.code, mode: mode, confirm: !!confirmed }).then(function (r) {
       if (r.needConfirm) {
         return confirmBox('切換投票方式會<b>清掉本班已經投的票</b>，確定要切換嗎？').then(function (ok) {
@@ -499,10 +508,12 @@
       '<div class="field"><label>缺席人數</label><input type="number" min="0" step="1" id="tAbs" value="' + esc(prev.absent) + '"> 人</div>' +
       '<div id="tSum" class="muted"></div><div class="err" id="tErr"></div>' +
       '<div class="rowBtns"><button class="btn big primary" id="tSend">送出</button>' +
-      (r.tally ? '<button class="btn ghost" id="tCancel">取消修改</button>' : '') + '</div></div>';
+      (r.tally ? '<button class="btn ghost" id="tCancel">取消修改</button>' : '') +
+      '<button class="btn ghost" id="tSwitch">改成學生按鍵投票</button></div></div>';
     var inputs = Array.prototype.slice.call($view.querySelectorAll('.tIn')).concat([document.getElementById('tAbs')]);
     inputs.forEach(function (el) { el.oninput = check; });
     var tc = document.getElementById('tCancel'); if (tc) tc.onclick = function () { go('status'); };
+    document.getElementById('tSwitch').onclick = function () { chooseMode('投票'); };
     document.getElementById('tSend').onclick = send;
     check();
 

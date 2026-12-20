@@ -10,7 +10,7 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0.7em 1.6em; background: #fff; border-bottom: 4px solid #e9a23b;
 }
-.brand { font-size: 1.6em; font-weight: 800; color: #b5541b; cursor: pointer; }
+.brand { font-size: 2.4em; font-weight: 900; color: #b5541b; cursor: pointer; letter-spacing: 0.04em; }
 .topright { display: flex; gap: 0.6em; align-items: center; }
 #view { flex: 1; padding: 1.4em 2em; display: flex; flex-direction: column; }
 .hidden { display: none !important; }
@@ -37,10 +37,10 @@ body {
 }
 .card .photo { position: relative; aspect-ratio: 5 / 8; max-height: 52vh; background: #eee; overflow: hidden; }
 .card .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.card .nameRow { display: flex; align-items: center; gap: 0.35em; }
 .card .no {
-  position: absolute; top: 0.4em; left: 0.4em; width: 2.2em; height: 2.2em; border-radius: 50%;
-  color: #fff; font-size: 1.6em; font-weight: 800; display: flex; align-items: center; justify-content: center;
-  border: 3px solid #fff;
+  flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: #fff;
+  font-size: 1.9em; font-weight: 900; display: flex; align-items: center; justify-content: center;
 }
 .card .info { padding: 0.7em 0.9em 0.9em; color: #fff; flex: 1; display: flex; flex-direction: column; gap: 0.3em; }
 .card .name { font-size: 1.7em; font-weight: 800; }
@@ -64,6 +64,8 @@ input[type=number] { width: 5em; text-align: center; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; margin-top: 1em; }
 .modeCard { background: #fff7ea; border: 3px solid #efd5ad; border-radius: 1em; padding: 1.4em; cursor: pointer; text-align: left; font: inherit; }
 .modeCard:hover { border-color: #d9661f; }
+.modeCard.current { border-color: #d9661f; background: #ffe9cf; }
+.modeCard .cur { display: inline-block; margin-left: 0.5em; font-size: 0.6em; background: #d9661f; color: #fff; border-radius: 0.4em; padding: 0.1em 0.5em; vertical-align: middle; }
 .modeCard h3 { margin: 0 0 0.4em; font-size: 1.6em; color: #b5541b; }
 
 /* 投票畫面 */
