@@ -126,7 +126,7 @@
 
   // ---------- 首頁 ----------
   function renderHome() {
-    setTop('<button class="btn" id="goStaff">教職員投票（不含導師）</button><button class="btn primary" id="goVote">進入投票</button>');
+    setTop('<button class="btn" id="goStaff">教職員投票（不含導師）</button><button class="btn primary" id="goVote">班級投票</button>');
     document.getElementById('goStaff').onclick = function () { S.staff = null; go('staff'); };
     document.getElementById('goVote').onclick = function () {
       var s = loadSession();
@@ -174,7 +174,7 @@
     var opts = '<option value="">請選擇班級</option>' + S.boot.classes.map(function (c) {
       return '<option value="' + esc(c) + '">' + esc(c) + (/^\d{3}$/.test(c) ? ' 班' : '') + '</option>';
     }).join('');
-    $view.innerHTML = '<div class="panel"><h2>進入投票</h2>' +
+    $view.innerHTML = '<div class="panel"><h2>班級投票</h2>' +
       '<div class="field"><label>班級</label><select id="selCls">' + opts + '</select></div>' +
       '<div class="field"><label>班級代碼</label><input type="password" id="inCode" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
       '<div class="err" id="enterErr"></div>' +
