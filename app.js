@@ -126,7 +126,7 @@
 
   // ---------- 首頁 ----------
   function renderHome() {
-    setTop('<button class="btn" id="goStaff">教職員投票</button><button class="btn primary" id="goVote">進入投票</button>');
+    setTop('<button class="btn" id="goStaff">教職員投票（不含導師）</button><button class="btn primary" id="goVote">進入投票</button>');
     document.getElementById('goStaff').onclick = function () { S.staff = null; go('staff'); };
     document.getElementById('goVote').onclick = function () {
       var s = loadSession();
@@ -582,7 +582,7 @@
     }
     if (st.choice) {
       var c = cand(st.choice);
-      $view.innerHTML = '<div class="panel staffPanel"><h2>教職員投票</h2>' +
+      $view.innerHTML = '<div class="panel staffPanel"><h2>教職員投票（不含導師）</h2>' +
         '<div class="chosen"><div class="miniCard" style="background:' + esc(c.color) + '"><img src="' + esc(c.photo) + '" alt="">' +
         '<div class="key">' + c.no + '</div><div class="nm">' + esc(c.cls) + ' ' + esc(c.name) + '</div></div></div>' +
         '<div class="note big">你選的是 ' + c.no + ' 號 ' + esc(c.cls) + ' ' + esc(c.name) + '</div>' +
@@ -607,7 +607,7 @@
       return '<button class="miniCard pick" data-no="' + c.no + '" style="background:' + esc(c.color) + '"><img src="' + esc(c.photo) + '" alt="">' +
         '<div class="key">' + c.no + '</div><div class="nm">' + esc(c.cls) + ' ' + esc(c.name) + '</div></button>';
     }).join('');
-    $view.innerHTML = '<div class="staffWrap"><div class="note big" style="text-align:center">教職員投票：請點選你支持的候選人</div>' +
+    $view.innerHTML = '<div class="staffWrap"><div class="note big" style="text-align:center">教職員投票（不含導師）：請點選你支持的候選人<br><span class="note">導師請在班級投票畫面投票</span></div>' +
       (S.boot.open ? '' : '<div class="banner">投票已結束</div>') +
       '<div class="mini staffMini">' + cards + '</div></div>';
     $view.querySelectorAll('.pick').forEach(function (b) {
