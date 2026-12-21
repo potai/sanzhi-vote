@@ -114,6 +114,28 @@ input[type=number] { width: 5em; text-align: center; }
 .countBox .c { font-size: 2.6em; font-weight: 900; }
 .rowBtns { display: flex; gap: 0.6em; flex-wrap: wrap; margin-top: 1em; }
 
+/* 教職員投票 */
+.staffWrap { display: flex; flex-direction: column; gap: 1em; }
+.miniCard.pick { border: 3px solid transparent; padding: 0; font: inherit; cursor: pointer; text-align: center; align-items: stretch; width: 100%; }
+.miniCard.pick:hover { border-color: #3b2a1a; }
+.staffMini { max-width: calc((100vh - 18em) / 1.25 * 5 + 4em); }
+.chosen { width: 12em; margin: 0 auto 0.6em; }
+.staffPanel { text-align: center; }
+.staffPanel .field, .staffPanel .rowBtns { justify-content: center; }
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  .brand { font-size: 1.3em; }
+  #topbar { padding: 0.6em 0.8em; flex-wrap: wrap; gap: 0.4em; }
+  #view { padding: 0.8em; }
+  .panel { padding: 1em; }
+  html, body { overflow-x: hidden; }
+  .staffMini { grid-template-columns: repeat(2, 1fr); max-width: none; }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .card .photo { max-height: none; }
+  .homeHead h1 { font-size: 1.5em; }
+  .homeHead .btn.big { font-size: 1em; }
+}
+
 /* 統計輸入 */
 .tallyMini { max-width: max(24em, calc((100vh - 30em) / 1.25 * 5 + 4em)); margin: 1em auto; }
 
@@ -145,4 +167,11 @@ table.adm th { background: #f6ead6; position: sticky; top: 0; }
   body * { visibility: hidden; }
   #printArea, #printArea * { visibility: visible; }
   #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .modalBox { min-width: 0; width: 90vw; max-width: 90vw; padding: 1.2em; }
+  .field { flex-direction: column; align-items: stretch; gap: 0.4em; }
+  .field label { min-width: 0; }
+  .field input, .field select { width: 100%; }
 }

@@ -116,6 +116,7 @@
     if (v === 'tally') return renderTally();
     if (v === 'status') return renderStatus();
     if (v === 'adminLogin') return renderAdminLogin();
+    if (v === 'staff') return renderStaff();
     if (v === 'admin') return renderAdmin();
   }
 
@@ -125,7 +126,8 @@
 
   // ---------- 首頁 ----------
   function renderHome() {
-    setTop('<button class="btn primary" id="goVote">進入投票</button>');
+    setTop('<button class="btn" id="goStaff">教職員投票</button><button class="btn primary" id="goVote">進入投票</button>');
+    document.getElementById('goStaff').onclick = function () { S.staff = null; go('staff'); };
     document.getElementById('goVote').onclick = function () {
       var s = loadSession();
       if (s) { S.cls = s.cls; S.code = s.code; return enter(true); }
@@ -170,7 +172,7 @@
     setTop('<button class="btn ghost" id="back">回首頁</button>');
     document.getElementById('back').onclick = function () { go('home'); };
     var opts = '<option value="">請選擇班級</option>' + S.boot.classes.map(function (c) {
-      return '<option value="' + esc(c) + '">' + esc(c) + (c === '測試' ? '' : ' 班') + '</option>';
+      return '<option value="' + esc(c) + '">' + esc(c) + (/^\d{3}$/.test(c) ? ' 班' : '') + '</option>';
     }).join('');
     $view.innerHTML = '<div class="panel"><h2>進入投票</h2>' +
       '<div class="field"><label>班級</label><select id="selCls">' + opts + '</select></div>' +
@@ -222,7 +224,8 @@
     S.queue = normal.concat(later);
   }
 
-  function classTitle() { return S.cls === '測試' ? '測試班' : S.cls + ' 班'; }
+  function classTitle() { return S.cls === '測試' ? '測試班' : (/^\d{3}$/.test(S.cls) ? S.cls + ' 班' : S.cls); }
+  function lab(si, no) { return si ? (si.label || (no + ' 號 ' + si.name)) : no + ' 號'; }
 
   // ---------- 選擇方式 ----------
   function renderMode() {
@@ -299,7 +302,7 @@
       '</div></div>' +
       (S.paused
         ? '<div class="pausedNote">暫停中，老師按「繼續」再開始</div>'
-        : '<div class="callout"><div class="who">請 ' + c + ' 號 ' + esc(si ? si.name : '') + ' 投票</div>' +
+        : '<div class="callout"><div class="who">請 ' + esc(lab(si, c)) + ' 投票</div>' +
           '<div class="hint">按鍵盤數字 1 到 5 選你支持的候選人</div></div>') +
       '<div class="mini">' + mini + '</div>' +
       '<div class="stateMsg' + (S.msgBad ? ' bad' : '') + '" id="stateMsg">' + esc(S.msg) + '</div></div>';
@@ -320,7 +323,7 @@
     var c = S.queue.shift();
     S.queue.push(c);
     S.skipped = (S.skipped || []).filter(function (x) { return x !== c; }).concat([c]);
-    S.msg = c + ' 號排到最後';
+    S.msg = lab(seatInfo(c), c) + ' 排到最後';
     S.msgBad = false;
     renderVote();
   }
@@ -329,13 +332,13 @@
     if (S.phase !== 'wait') return;
     var c = current();
     var si = seatInfo(c);
-    confirmBox('把 <b>' + c + ' 號 ' + esc(si ? si.name : '') + '</b> 標成缺席？缺席的人不會再被叫到。').then(function (ok) {
+    confirmBox('把 <b>' + esc(lab(si, c)) + '</b> 標成缺席？缺席的人不會再被叫到。').then(function (ok) {
       if (!ok) return;
       S.phase = 'sending';
       api('absent', { cls: S.cls, code: S.code, seat: c }).then(function (r) {
         S.phase = 'wait';
         if (!r.ok) { setMsg(r.error, true); return; }
-        applyState(r); S.msg = c + ' 號已標缺席'; S.msgBad = false;
+        applyState(r); S.msg = lab(si, c) + ' 已標缺席'; S.msgBad = false;
         renderVote();
       }).catch(function (e) { S.phase = 'wait'; setMsg('沒有送出，請再按一次（' + e.message + '）', true); });
     });
@@ -382,7 +385,7 @@
       beep();
       var d = document.createElement('div');
       d.className = 'fullDone';
-      d.innerHTML = '<div class="big1">' + seat + ' 號 ' + esc(r.name || (si ? si.name : '')) + '</div><div class="big2">投票完成 ✓</div>';
+      d.innerHTML = '<div class="big1">' + esc(r.label || lab(si, seat)) + '</div><div class="big2">投票完成 ✓</div>';
       document.body.appendChild(d);
       setTimeout(function () {
         d.remove();
@@ -442,8 +445,10 @@
       html += '<div class="note big">名冊 ' + r.total + ' 人：已投 ' + r.voted + '、缺席 ' + r.absent + '、未投 ' + (r.total - r.voted - r.absent) + '</div>';
       html += r.counts ? countBoxes(r.counts) : '<div class="note">全班投完才會顯示各候選人票數。</div>';
       html += '<div class="note">點座號可以標缺席或清除重投。</div><div class="seatGrid">' + r.seats.map(function (s) {
-        var lab = s.st === 'v' ? '已投' : s.st === 'a' ? '缺席' : '未投';
-        return '<button class="seat ' + s.st + '" data-seat="' + s.seat + '"><div class="sn">' + s.seat + ' 號</div><div>' + esc(s.name) + '</div><div>' + lab + '</div></button>';
+        var stl = s.st === 'v' ? '已投' : s.st === 'a' ? '缺席' : '未投';
+        return '<button class="seat ' + s.st + '" data-seat="' + s.seat + '">' +
+          (s.title ? '<div class="sn">' + esc(s.label) + '</div>' : '<div class="sn">' + s.seat + ' 號</div><div>' + esc(s.name) + '</div>') +
+          '<div>' + stl + '</div></button>';
       }).join('') + '</div><div class="rowBtns">' +
         (r.open && !r.done ? '<button class="btn primary big" id="backVote">回投票畫面</button>' : '') +
         '<button class="btn" id="refresh">重新整理</button>' +
@@ -469,12 +474,12 @@
     var si = seatInfo(no);
     if (!si) return;
     if (si.st === '') {
-      confirmBox('把 <b>' + no + ' 號 ' + esc(si.name) + '</b> 標成缺席？').then(function (ok) {
-        if (ok) seatCall('absent', no, no + ' 號已標缺席');
+      confirmBox('把 <b>' + esc(lab(si, no)) + '</b> 標成缺席？').then(function (ok) {
+        if (ok) seatCall('absent', no, lab(si, no) + ' 已標缺席');
       });
     } else {
-      confirmBox('清除 <b>' + no + ' 號 ' + esc(si.name) + '</b> 的' + (si.st === 'a' ? '缺席' : '投票') + '紀錄，讓他重新投票？').then(function (ok) {
-        if (ok) seatCall('clear', no, no + ' 號已清除，可以重投');
+      confirmBox('清除 <b>' + esc(lab(si, no)) + '</b> 的' + (si.st === 'a' ? '缺席' : '投票') + '紀錄，讓他重新投票？').then(function (ok) {
+        if (ok) seatCall('clear', no, lab(si, no) + ' 已清除，可以重投');
       });
     }
   }
@@ -563,6 +568,53 @@
     }
   }
 
+  // ---------- 教職員投票：先選人，再輸入處室代碼（手機也能用） ----------
+  function renderStaff() {
+    setTop('<button class="btn ghost" id="back">回首頁</button>');
+    document.getElementById('back').onclick = function () { S.staff = null; go('home'); };
+    var st = S.staff || (S.staff = {});
+    if (st.done) {
+      $view.innerHTML = '<div class="callout"><div class="who" style="color:#2e9e57">投票完成 ✓</div>' +
+        '<div class="hint">謝謝你！' + esc(st.unit) + '已投 ' + st.used + ' / ' + st.total + ' 票</div></div>' +
+        '<div style="text-align:center"><button class="btn big ghost" id="toHome">回首頁</button></div>';
+      document.getElementById('toHome').onclick = function () { S.staff = null; go('home'); };
+      return;
+    }
+    if (st.choice) {
+      var c = cand(st.choice);
+      $view.innerHTML = '<div class="panel staffPanel"><h2>教職員投票</h2>' +
+        '<div class="chosen"><div class="miniCard" style="background:' + esc(c.color) + '"><img src="' + esc(c.photo) + '" alt="">' +
+        '<div class="key">' + c.no + '</div><div class="nm">' + esc(c.cls) + ' ' + esc(c.name) + '</div></div></div>' +
+        '<div class="note big">你選的是 ' + c.no + ' 號 ' + esc(c.cls) + ' ' + esc(c.name) + '</div>' +
+        '<div class="field"><label>處室代碼</label><input type="password" id="ucode" inputmode="numeric" maxlength="8" autocomplete="off"></div>' +
+        '<div class="err" id="uErr"></div>' +
+        '<div class="rowBtns"><button class="btn big primary" id="uSend">送出</button><button class="btn big ghost" id="uBack">重新選</button></div></div>';
+      document.getElementById('uBack').onclick = function () { st.choice = null; renderStaff(); };
+      var send = function () {
+        var code = document.getElementById('ucode').value.trim();
+        if (!code) return (document.getElementById('uErr').textContent = '請輸入處室代碼');
+        var b = document.getElementById('uSend'); b.disabled = true; b.textContent = '送出中…';
+        api('staffVote', { code: code, choice: st.choice }).then(function (r) {
+          if (!r.ok) { b.disabled = false; b.textContent = '送出'; document.getElementById('uErr').textContent = r.error; return; }
+          st.done = true; st.unit = r.unit; st.used = r.used; st.total = r.total; beep(); renderStaff();
+        }).catch(function (e) { b.disabled = false; b.textContent = '送出'; document.getElementById('uErr').textContent = '沒有送出，請再按一次（' + e.message + '）'; });
+      };
+      document.getElementById('uSend').onclick = send;
+      document.getElementById('ucode').onkeydown = function (e) { if (e.key === 'Enter') send(); };
+      return;
+    }
+    var cards = S.boot.candidates.map(function (c) {
+      return '<button class="miniCard pick" data-no="' + c.no + '" style="background:' + esc(c.color) + '"><img src="' + esc(c.photo) + '" alt="">' +
+        '<div class="key">' + c.no + '</div><div class="nm">' + esc(c.cls) + ' ' + esc(c.name) + '</div></button>';
+    }).join('');
+    $view.innerHTML = '<div class="staffWrap"><div class="note big" style="text-align:center">教職員投票：請點選你支持的候選人</div>' +
+      (S.boot.open ? '' : '<div class="banner">投票已結束</div>') +
+      '<div class="mini staffMini">' + cards + '</div></div>';
+    $view.querySelectorAll('.pick').forEach(function (b) {
+      b.onclick = function () { st.choice = Number(b.getAttribute('data-no')); renderStaff(); };
+    });
+  }
+
   // ---------- 後台 ----------
   function renderAdminLogin() {
     setTop('<button class="btn ghost" id="back">回首頁</button>');
@@ -593,14 +645,23 @@
     setTop('<button class="btn ghost" id="back">回首頁</button>');
     document.getElementById('back').onclick = function () { go('home'); };
     if (!S.adminTimer) S.adminTimer = setInterval(function () { if (S.view === 'admin') adminCall('adminGet'); }, 15000);
-    var real = a.classes.filter(function (c) { return c.cls !== '測試'; });
-    var doneN = real.filter(function (c) { return /已完成|已送出|已封存/.test(c.status); }).length;
-    var max = Math.max.apply(null, a.totals.concat([1]));
-    var bars = a.candidates.map(function (c, i) {
-      return '<div class="bar"><div class="lbl">' + c.no + ' 號 ' + esc(c.cls) + ' ' + esc(c.name) + '</div>' +
-        '<div class="track"><div class="fill" style="width:' + (a.totals[i] / max * 100) + '%;background:' + esc(c.color) + '"></div></div>' +
-        '<div class="val">' + a.totals[i] + '</div></div>';
-    }).join('');
+    var real = a.classes.filter(function (c) { return c.group === 'student'; });
+    var staff = a.classes.filter(function (c) { return c.group === 'staff'; });
+    var isDone = function (c) { return /已完成|已送出|已封存/.test(c.status); };
+    var doneN = real.filter(isDone).length;
+    var staffDone = staff.filter(isDone).length;
+    var staffT = a.staffTotals || [0, 0, 0, 0, 0];
+    var allT = a.allTotals || a.totals;
+    var max = Math.max.apply(null, allT.concat([1]));
+    var barsFor = function (arr) {
+      return a.candidates.map(function (c, i) {
+        return '<div class="bar"><div class="lbl">' + c.no + ' 號 ' + esc(c.cls) + ' ' + esc(c.name) + '</div>' +
+          '<div class="track"><div class="fill" style="width:' + (arr[i] / max * 100) + '%;background:' + esc(c.color) + '"></div></div>' +
+          '<div class="val">' + arr[i] + '</div></div>';
+      }).join('');
+    };
+    var bars = barsFor(allT);
+    var sumRow = function (name, arr) { return '<tr><td>' + name + '</td>' + arr.map(function (n) { return '<td>' + n + '</td>'; }).join('') + '<td><b>' + arr.reduce(function (x, y) { return x + y; }, 0) + '</b></td></tr>'; };
     var grades = Object.keys(a.byGrade).sort().map(function (g) {
       return '<tr><td>' + esc(g) + ' 年級</td>' + a.byGrade[g].map(function (n) { return '<td>' + n + '</td>'; }).join('') + '</tr>';
     }).join('');
@@ -614,9 +675,10 @@
     var head = a.candidates.map(function (c) { return '<th>' + c.no + '號</th>'; }).join('');
     $view.innerHTML = '<div class="panel" style="max-width:none">' +
       '<h2>後台　<span class="' + (a.open ? 'st-done' : 'st-mid') + '">' + (a.open ? '投票進行中' : (a.archived ? '已結束並封存' : '投票已結束')) + '</span></h2>' +
-      '<div>完成班級 <b>' + doneN + ' / ' + real.length + '</b>（不含測試班），每 15 秒自動更新</div>' +
-      '<h3>全校票數（不含測試班）</h3><div class="bars">' + bars + '</div>' +
-      '<details><summary>依年級</summary><table class="adm"><tr><th>年級</th>' + head + '</tr>' + grades + '</table></details>' +
+      '<div class="note">完成班級 <b>' + doneN + ' / ' + real.length + '</b>' + (staff.length ? '，教職員組別 <b>' + staffDone + ' / ' + staff.length + '</b>' : '') + '（不含測試班），每 15 秒自動更新</div>' +
+      '<h3>全部票數（學生＋教職員）</h3><div class="bars">' + bars + '</div>' +
+      '<table class="adm"><tr><th></th>' + head + '<th>合計</th></tr>' + sumRow('學生合計', a.totals) + sumRow('教職員合計', staffT) + sumRow('全部合計', allT) + '</table>' +
+      '<details><summary>學生依年級</summary><table class="adm"><tr><th>年級</th>' + head + '</tr>' + grades + '</table></details>' +
       '<div class="rowBtns">' +
       (a.open ? '<button class="btn danger" id="aEnd">結束投票</button>' : (a.archived ? '' : '<button class="btn" id="aOpen">重新開放投票</button><button class="btn ghost" id="aArchive">封存結果並刪掉座號紀錄</button>')) +
       '<button class="btn ghost" id="aCodes">班級代碼表</button><button class="btn ghost" id="aRefresh">重新整理</button></div>' +
